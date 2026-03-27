@@ -1,0 +1,1487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portfolio AI Benchmarking Engine - Demo</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #ffffff 0%, #f1f5f9 100%);
+            border-bottom: 1px solid #e2e8f0;
+            padding: 2rem 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 0 2rem;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2563eb;
+            margin-bottom: 0.5rem;
+        }
+
+        .tagline {
+            font-size: 0.95rem;
+            color: #64748b;
+            max-width: 700px;
+        }
+
+        .hero {
+            display: none;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .hero-subtitle {
+            font-size: 1.2rem;
+            color: #64748b;
+            max-width: 800px;
+            margin: 0 auto 2rem;
+        }
+
+        .nav-tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            border-bottom: 1px solid #e2e8f0;
+            overflow-x: auto;
+        }
+
+        .nav-tab {
+            padding: 0.75rem 1.5rem;
+            background: none;
+            border: none;
+            color: #64748b;
+            cursor: pointer;
+            font-size: 0.95rem;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            white-space: nowrap;
+        }
+
+        .nav-tab:hover {
+            color: #1e293b;
+        }
+
+        .nav-tab.active {
+            color: #2563eb;
+            border-bottom-color: #2563eb;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            padding: 1.5rem;
+            transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-2px);
+            border-color: #cbd5e1;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: start;
+            margin-bottom: 1rem;
+        }
+
+        .card-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .badge {
+            padding: 0.25rem 0.75rem;
+            border-radius: 12px;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .badge-high {
+            background: #fee2e2;
+            color: #dc2626;
+        }
+
+        .badge-medium {
+            background: #fef3c7;
+            color: #d97706;
+        }
+
+        .badge-low {
+            background: #dcfce7;
+            color: #16a34a;
+        }
+
+        .metric {
+            margin-bottom: 1rem;
+        }
+
+        .metric-label {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .metric-value.positive {
+            color: #16a34a;
+        }
+
+        .metric-value.negative {
+            color: #dc2626;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 0.5rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #2563eb 0%, #7c3aed 100%);
+            transition: width 0.3s;
+        }
+
+        .table-container {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: #f8fafc;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: #64748b;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        td {
+            padding: 1rem;
+            border-top: 1px solid #e2e8f0;
+        }
+
+        tr:hover {
+            background: #f8fafc;
+        }
+
+        .workflow-item {
+            padding: 1rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            margin-bottom: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .workflow-item:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+            transform: translateX(4px);
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .workflow-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .workflow-name {
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .workflow-meta {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-top: 0.25rem;
+        }
+
+        .company-badge {
+            display: inline-block;
+            padding: 0.2rem 0.6rem;
+            background: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            font-size: 0.75rem;
+            margin-right: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn {
+            padding: 0.75rem 1.5rem;
+            border: none;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+        }
+
+        .btn-secondary {
+            background: #ffffff;
+            color: #1e293b;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-secondary:hover {
+            background: #f8fafc;
+            border-color: #cbd5e1;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .impact-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.5rem 1rem;
+            background: #eff6ff;
+            border: 1px solid #bfdbfe;
+            border-radius: 20px;
+            font-size: 0.9rem;
+        }
+
+        .impact-value {
+            font-weight: 700;
+            color: #2563eb;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .comparison-card {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 6px;
+            border-left: 3px solid #2563eb;
+        }
+
+        .comparison-company {
+            font-size: 0.85rem;
+            color: #64748b;
+            margin-bottom: 0.5rem;
+        }
+
+        .comparison-stat {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #1e293b;
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .filter-btn {
+            padding: 0.5rem 1rem;
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            color: #64748b;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .filter-btn:hover {
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .filter-btn.active {
+            background: #eff6ff;
+            border-color: #2563eb;
+            color: #2563eb;
+        }
+
+        .chart-placeholder {
+            background: #ffffff;
+            border: 1px dashed #cbd5e1;
+            border-radius: 8px;
+            height: 300px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #64748b;
+            margin-bottom: 2rem;
+        }
+
+        .footer {
+            margin-top: 4rem;
+            padding: 2rem 0;
+            border-top: 1px solid #e2e8f0;
+            text-align: center;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: #ffffff;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            max-width: 700px;
+            max-height: 80vh;
+            overflow-y: auto;
+            padding: 2rem;
+            position: relative;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+            line-height: 1;
+        }
+
+        .modal-close:hover {
+            color: #1e293b;
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 0 1rem;
+            }
+
+            h1 {
+                font-size: 2rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+
+            .nav-tabs {
+                overflow-x: scroll;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="container">
+            <div class="logo">Turnifai</div>
+            <div class="tagline">Portfolio AI Benchmarking & Opportunity Identification Engine</div>
+        </div>
+    </div>
+
+    <div class="hero">
+        <div class="container">
+            <h1>Find where AI is already working—and where you're leaving money on the table</h1>
+            <p class="hero-subtitle">Systematic AI opportunity identification across your portfolio, backed by cross-company benchmarks and quantifiable ROI</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="nav-tabs">
+            <button class="nav-tab active" data-tab="overview">Portfolio Overview</button>
+            <button class="nav-tab" data-tab="benchmarks">Cross-Company Benchmarks</button>
+            <button class="nav-tab" data-tab="opportunities">AI Opportunities</button>
+            <button class="nav-tab" data-tab="recommendations">Recommendations</button>
+            <button class="nav-tab" data-tab="impact">Portfolio Impact</button>
+        </div>
+
+        <!-- Overview Tab -->
+        <div class="tab-content active" id="overview">
+            <div class="section-header">
+                <h2 class="section-title">Portfolio Snapshot</h2>
+                <div class="impact-pill">
+                    <span>Total Identified Savings:</span>
+                    <span class="impact-value">$8.4M annually</span>
+                </div>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Portfolio Companies</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">8</div>
+                        <div class="metric-label">Active companies analyzed</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">127</div>
+                        <div class="metric-label">Workflows mapped</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">AI Adoption Rate</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">23%</div>
+                        <div class="metric-label">Workflows using AI</div>
+                        <div class="progress-bar">
+                            <div class="progress-fill" style="width: 23%"></div>
+                        </div>
+                    </div>
+                    <div class="metric-label" style="margin-top: 1rem;">Industry benchmark: 18%</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Opportunity Pipeline</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value">34</div>
+                        <div class="metric-label">High-impact opportunities identified</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-value positive">18</div>
+                        <div class="metric-label">Ready for immediate deployment</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header">
+                <h2 class="section-title">Portfolio Companies</h2>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Company</th>
+                            <th>Sector</th>
+                            <th>Workflows Mapped</th>
+                            <th>AI Adoption</th>
+                            <th>Identified Savings</th>
+                            <th>Priority</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>VelocityTech</strong></td>
+                            <td>SaaS</td>
+                            <td>18</td>
+                            <td>39%</td>
+                            <td>$1.8M</td>
+                            <td><span class="badge badge-medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>Apex Manufacturing</strong></td>
+                            <td>Industrial</td>
+                            <td>22</td>
+                            <td>14%</td>
+                            <td>$2.1M</td>
+                            <td><span class="badge badge-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>HealthBridge</strong></td>
+                            <td>Healthcare</td>
+                            <td>16</td>
+                            <td>31%</td>
+                            <td>$1.2M</td>
+                            <td><span class="badge badge-medium">Medium</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>RetailConnect</strong></td>
+                            <td>E-commerce</td>
+                            <td>14</td>
+                            <td>8%</td>
+                            <td>$1.9M</td>
+                            <td><span class="badge badge-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>FinanceCore</strong></td>
+                            <td>FinTech</td>
+                            <td>19</td>
+                            <td>25%</td>
+                            <td>$0.7M</td>
+                            <td><span class="badge badge-low">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>LogisticsPro</strong></td>
+                            <td>Supply Chain</td>
+                            <td>15</td>
+                            <td>12%</td>
+                            <td>$1.4M</td>
+                            <td><span class="badge badge-high">High</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>MediaStream</strong></td>
+                            <td>Media</td>
+                            <td>13</td>
+                            <td>29%</td>
+                            <td>$0.6M</td>
+                            <td><span class="badge badge-low">Low</span></td>
+                        </tr>
+                        <tr>
+                            <td><strong>EduCloud</strong></td>
+                            <td>EdTech</td>
+                            <td>10</td>
+                            <td>19%</td>
+                            <td>$0.7M</td>
+                            <td><span class="badge badge-medium">Medium</span></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Benchmarks Tab -->
+        <div class="tab-content" id="benchmarks">
+            <div class="section-header">
+                <h2 class="section-title">Cross-Company Workflow Benchmarks</h2>
+            </div>
+
+            <div class="filter-group">
+                <button class="filter-btn active" data-function="all">All Functions</button>
+                <button class="filter-btn" data-function="finance">Finance</button>
+                <button class="filter-btn" data-function="hr">HR</button>
+                <button class="filter-btn" data-function="legal">Legal</button>
+                <button class="filter-btn" data-function="it">IT</button>
+                <button class="filter-btn" data-function="ops">Operations</button>
+            </div>
+
+            <div class="workflow-item" data-function="finance" onclick="showWorkflowDetail('invoice')">
+                <div class="workflow-header">
+                    <div>
+                        <div class="workflow-name">Invoice Processing</div>
+                        <div class="workflow-meta">Finance • 8 companies • 2,400 invoices/month avg</div>
+                    </div>
+                    <span class="badge badge-high">High Variance</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="company-badge">VelocityTech: AI-powered (12 min/invoice)</div>
+                    <div class="company-badge">HealthBridge: AI-powered (15 min/invoice)</div>
+                    <div class="company-badge">Apex: Manual (45 min/invoice)</div>
+                    <div class="company-badge">RetailConnect: Manual (52 min/invoice)</div>
+                    <div class="company-badge">LogisticsPro: Semi-automated (28 min/invoice)</div>
+                </div>
+            </div>
+
+            <div class="workflow-item" data-function="legal" onclick="showWorkflowDetail('contract')">
+                <div class="workflow-header">
+                    <div>
+                        <div class="workflow-name">Contract Review & Analysis</div>
+                        <div class="workflow-meta">Legal • 7 companies • 180 contracts/month avg</div>
+                    </div>
+                    <span class="badge badge-high">High Variance</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="company-badge">VelocityTech: AI-assisted (2.5 hrs/contract)</div>
+                    <div class="company-badge">FinanceCore: Manual (8 hrs/contract)</div>
+                    <div class="company-badge">Apex: Manual (9.5 hrs/contract)</div>
+                    <div class="company-badge">HealthBridge: Semi-automated (5 hrs/contract)</div>
+                </div>
+            </div>
+
+            <div class="workflow-item" data-function="hr" onclick="showWorkflowDetail('resume')">
+                <div class="workflow-header">
+                    <div>
+                        <div class="workflow-name">Resume Screening</div>
+                        <div class="workflow-meta">HR • 8 companies • 450 resumes/month avg</div>
+                    </div>
+                    <span class="badge badge-medium">Medium Variance</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="company-badge">VelocityTech: AI-powered (3 min/resume)</div>
+                    <div class="company-badge">MediaStream: AI-powered (4 min/resume)</div>
+                    <div class="company-badge">RetailConnect: Manual (18 min/resume)</div>
+                    <div class="company-badge">Apex: Manual (22 min/resume)</div>
+                </div>
+            </div>
+
+            <div class="workflow-item" data-function="finance" onclick="showWorkflowDetail('expense')">
+                <div class="workflow-header">
+                    <div>
+                        <div class="workflow-name">Expense Report Processing</div>
+                        <div class="workflow-meta">Finance • 8 companies • 850 reports/month avg</div>
+                    </div>
+                    <span class="badge badge-medium">Medium Variance</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="company-badge">FinanceCore: AI-powered (8 min/report)</div>
+                    <div class="company-badge">VelocityTech: AI-powered (9 min/report)</div>
+                    <div class="company-badge">Apex: Semi-automated (15 min/report)</div>
+                    <div class="company-badge">LogisticsPro: Manual (25 min/report)</div>
+                </div>
+            </div>
+
+            <div class="workflow-item" data-function="it" onclick="showWorkflowDetail('support')">
+                <div class="workflow-header">
+                    <div>
+                        <div class="workflow-name">IT Support Ticket Triage</div>
+                        <div class="workflow-meta">IT • 8 companies • 1,200 tickets/month avg</div>
+                    </div>
+                    <span class="badge badge-high">High Variance</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="company-badge">VelocityTech: AI-powered (2 min/ticket)</div>
+                    <div class="company-badge">HealthBridge: AI-assisted (4 min/ticket)</div>
+                    <div class="company-badge">RetailConnect: Manual (12 min/ticket)</div>
+                    <div class="company-badge">LogisticsPro: Manual (15 min/ticket)</div>
+                </div>
+            </div>
+
+            <div class="workflow-item" data-function="finance" onclick="showWorkflowDetail('reporting')">
+                <div class="workflow-header">
+                    <div>
+                        <div class="workflow-name">Financial Reporting & Dashboard Generation</div>
+                        <div class="workflow-meta">Finance • 8 companies • Monthly process</div>
+                    </div>
+                    <span class="badge badge-low">Low Variance</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div class="company-badge">All companies: Semi-automated (12-18 hrs/month)</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Opportunities Tab -->
+        <div class="tab-content" id="opportunities">
+            <div class="section-header">
+                <h2 class="section-title">Identified AI Opportunities</h2>
+                <div class="impact-pill">
+                    <span>Total Annual Savings:</span>
+                    <span class="impact-value">$8.4M</span>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">Opportunity #1: Invoice Processing Automation</div>
+                    <span class="badge badge-high">High Impact</span>
+                </div>
+                <div style="margin-top: 1rem; color: #64748b;">
+                    <p><strong>Pattern Detected:</strong> VelocityTech and HealthBridge process invoices 73% faster using AI OCR + extraction + approval routing</p>
+                    <p style="margin-top: 0.5rem;"><strong>Gap:</strong> Apex, RetailConnect, and LogisticsPro are still largely manual</p>
+                </div>
+                
+                <div class="comparison-grid" style="margin-top: 1.5rem;">
+                    <div class="comparison-card">
+                        <div class="comparison-company">Current State (Manual)</div>
+                        <div class="comparison-stat">45 min/invoice</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #16a34a;">
+                        <div class="comparison-company">Target State (AI)</div>
+                        <div class="comparison-stat">12 min/invoice</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #7c3aed;">
+                        <div class="comparison-company">Time Savings</div>
+                        <div class="comparison-stat">73%</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #d97706;">
+                        <div class="comparison-company">Annual Savings</div>
+                        <div class="comparison-stat">$2.1M</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <strong style="color: #1e293b;">Target Companies:</strong>
+                    <div class="company-badge">Apex Manufacturing</div>
+                    <div class="company-badge">RetailConnect</div>
+                    <div class="company-badge">LogisticsPro</div>
+                </div>
+
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                    <strong style="color: #1e293b;">Recommended Solution:</strong>
+                    <p style="color: #64748b; margin-top: 0.5rem;">Deploy shared AI invoice processing agent across 3 companies. Integrate with existing ERPs (NetSuite, SAP). 8-week rollout per company.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">Opportunity #2: Contract Review Acceleration</div>
+                    <span class="badge badge-high">High Impact</span>
+                </div>
+                <div style="margin-top: 1rem; color: #64748b;">
+                    <p><strong>Pattern Detected:</strong> VelocityTech uses AI for contract clause extraction, risk flagging, and compliance checks</p>
+                    <p style="margin-top: 0.5rem;"><strong>Gap:</strong> FinanceCore and Apex spend 8-9.5 hours/contract manually</p>
+                </div>
+                
+                <div class="comparison-grid" style="margin-top: 1.5rem;">
+                    <div class="comparison-card">
+                        <div class="comparison-company">Current State (Manual)</div>
+                        <div class="comparison-stat">8.5 hrs/contract</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #16a34a;">
+                        <div class="comparison-company">Target State (AI)</div>
+                        <div class="comparison-stat">2.5 hrs/contract</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #7c3aed;">
+                        <div class="comparison-company">Time Savings</div>
+                        <div class="comparison-stat">71%</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #d97706;">
+                        <div class="comparison-company">Annual Savings</div>
+                        <div class="comparison-stat">$1.8M</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <strong style="color: #1e293b;">Target Companies:</strong>
+                    <div class="company-badge">FinanceCore</div>
+                    <div class="company-badge">Apex Manufacturing</div>
+                    <div class="company-badge">HealthBridge (expansion)</div>
+                </div>
+
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                    <strong style="color: #1e293b;">Recommended Solution:</strong>
+                    <p style="color: #64748b; margin-top: 0.5rem;">Deploy AI contract analysis platform (Claude API + custom extraction pipelines). Customizable clause libraries per industry vertical.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">Opportunity #3: Resume Screening Automation</div>
+                    <span class="badge badge-medium">Medium Impact</span>
+                </div>
+                <div style="margin-top: 1rem; color: #64748b;">
+                    <p><strong>Pattern Detected:</strong> VelocityTech and MediaStream screen resumes in 3-4 minutes using AI skill extraction and matching</p>
+                    <p style="margin-top: 0.5rem;"><strong>Gap:</strong> RetailConnect and Apex spend 18-22 minutes per resume manually</p>
+                </div>
+                
+                <div class="comparison-grid" style="margin-top: 1.5rem;">
+                    <div class="comparison-card">
+                        <div class="comparison-company">Current State (Manual)</div>
+                        <div class="comparison-stat">20 min/resume</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #16a34a;">
+                        <div class="comparison-company">Target State (AI)</div>
+                        <div class="comparison-stat">3.5 min/resume</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #7c3aed;">
+                        <div class="comparison-company">Time Savings</div>
+                        <div class="comparison-stat">83%</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #d97706;">
+                        <div class="comparison-company">Annual Savings</div>
+                        <div class="comparison-stat">$1.1M</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <strong style="color: #1e293b;">Target Companies:</strong>
+                    <div class="company-badge">RetailConnect</div>
+                    <div class="company-badge">Apex Manufacturing</div>
+                    <div class="company-badge">LogisticsPro</div>
+                </div>
+
+                <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                    <strong style="color: #1e293b;">Recommended Solution:</strong>
+                    <p style="color: #64748b; margin-top: 0.5rem;">Shared AI resume screening agent. Integrates with ATS (Greenhouse, Lever). Custom job requirement templates per company.</p>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem;">
+                <div class="card-header">
+                    <div class="card-title">Opportunity #4: IT Support Ticket Automation</div>
+                    <span class="badge badge-medium">Medium Impact</span>
+                </div>
+                <div style="margin-top: 1rem; color: #64748b;">
+                    <p><strong>Pattern Detected:</strong> VelocityTech and HealthBridge use AI for ticket categorization, priority assignment, and auto-response</p>
+                    <p style="margin-top: 0.5rem;"><strong>Gap:</strong> RetailConnect and LogisticsPro manually triage all tickets</p>
+                </div>
+                
+                <div class="comparison-grid" style="margin-top: 1.5rem;">
+                    <div class="comparison-card">
+                        <div class="comparison-company">Current State (Manual)</div>
+                        <div class="comparison-stat">13.5 min/ticket</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #16a34a;">
+                        <div class="comparison-company">Target State (AI)</div>
+                        <div class="comparison-stat">2 min/ticket</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #7c3aed;">
+                        <div class="comparison-company">Time Savings</div>
+                        <div class="comparison-stat">85%</div>
+                    </div>
+                    <div class="comparison-card" style="border-left-color: #d97706;">
+                        <div class="comparison-company">Annual Savings</div>
+                        <div class="comparison-stat">$0.9M</div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 1.5rem;">
+                    <strong style="color: #1e293b;">Target Companies:</strong>
+                    <div class="company-badge">RetailConnect</div>
+                    <div class="company-badge">LogisticsPro</div>
+                </div>
+            </div>
+
+            <div style="text-align: center; margin-top: 2rem;">
+                <button class="btn btn-secondary">View All 34 Opportunities</button>
+            </div>
+        </div>
+
+        <!-- Recommendations Tab -->
+        <div class="tab-content" id="recommendations">
+            <div class="section-header">
+                <h2 class="section-title">Deployment Recommendations</h2>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem; border-left: 3px solid #2563eb;">
+                <div class="card-header">
+                    <div class="card-title">Phase 1: Quick Wins (Q1 2026)</div>
+                    <span class="badge badge-high">Priority</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="font-weight: 600; color: #1e293b; margin-bottom: 0.5rem;">Deploy Invoice Processing AI</div>
+                        <div style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            Target: Apex, RetailConnect, LogisticsPro
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Expected Savings</div>
+                            <div class="metric-value" style="font-size: 1.2rem;">$2.1M annually</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Implementation Timeline</div>
+                            <div style="color: #64748b;">24 weeks (8 weeks/company, sequential)</div>
+                        </div>
+                        <div class="metric">
+                            <div class="metric-label">Investment Required</div>
+                            <div style="color: #64748b;">$180K (shared infrastructure + integration)</div>
+                        </div>
+                        <div style="margin-top: 1rem; padding: 1rem; background: #eff6ff; border-radius: 6px;">
+                            <strong style="color: #2563eb;">Why This First:</strong>
+                            <ul style="margin-top: 0.5rem; margin-left: 1.5rem; color: #64748b; font-size: 0.9rem;">
+                                <li>Proven solution already working at 2 companies</li>
+                                <li>Clear ROI: 11.7x first-year return</li>
+                                <li>Low integration complexity</li>
+                                <li>High volume = immediate impact</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem; border-left: 3px solid #7c3aed;">
+                <div class="card-header">
+                    <div class="card-title">Phase 2: High-Value Expansion (Q2 2026)</div>
+                    <span class="badge badge-medium">Medium Priority</span>
+                </div>
+                <div style="margin-top: 1rem;">
+                    <div style="margin-bottom: 1.5rem;">
+                        <div style="font-weight: 600; color: #1e293b; margin-bottom: 0.5rem;">1. Contract Review AI</div>
+                        <div style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            Target: FinanceCore, Apex, HealthBridge
+                        </div>
+                        <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+                            <div>
+                                <div class="metric-label">Savings</div>
+                                <div style="color: #7c3aed; font-weight: 700;">$1.8M/year</div>
+                            </div>
+                            <div>
+                                <div class="metric-label">Timeline</div>
+                                <div style="color: #64748b;">12 weeks</div>
+                            </div>
+                            <div>
+                                <div class="metric-label">Investment</div>
+                                <div style="color: #64748b;">$220K</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 1.5rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                        <div style="font-weight: 600; color: #1e293b; margin-bottom: 0.5rem;">2. Resume Screening AI</div>
+                        <div style="color: #64748b; font-size: 0.9rem; margin-bottom: 0.5rem;">
+                            Target: RetailConnect, Apex, LogisticsPro
+                        </div>
+                        <div style="display: flex; gap: 2rem; margin-top: 0.5rem;">
+                            <div>
+                                <div class="metric-label">Savings</div>
+                                <div style="color: #7c3aed; font-weight: 700;">$1.1M/year</div>
+                            </div>
+                            <div>
+                                <div class="metric-label">Timeline</div>
+                                <div style="color: #64748b;">8 weeks</div>
+                            </div>
+                            <div>
+                                <div class="metric-label">Investment</div>
+                                <div style="color: #64748b;">$95K</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="margin-bottom: 2rem; border-left: 3px solid #16a34a;">
+                <div class="card-header">
+                    <div class="card-title">Phase 3: Portfolio Standardization (Q3-Q4 2026)</div>
+                    <span class="badge badge-low">Standard Priority</span>
+                </div>
+                <div style="margin-top: 1rem; color: #64748b;">
+                    <p>Roll out remaining opportunities across portfolio:</p>
+                    <ul style="margin-left: 1.5rem; margin-top: 0.5rem;">
+                        <li>IT Support Ticket Automation ($0.9M savings)</li>
+                        <li>Expense Report Processing ($0.7M savings)</li>
+                        <li>Customer Support Email Classification ($0.6M savings)</li>
+                        <li>Data Entry Automation ($0.5M savings)</li>
+                        <li>RFP Response Generation ($0.4M savings)</li>
+                    </ul>
+                </div>
+            </div>
+
+            <div class="table-container" style="margin-top: 2rem;">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Deployment Phase</th>
+                            <th>Companies</th>
+                            <th>Use Cases</th>
+                            <th>Timeline</th>
+                            <th>Investment</th>
+                            <th>Annual Savings</th>
+                            <th>ROI</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Phase 1</strong></td>
+                            <td>3</td>
+                            <td>1</td>
+                            <td>Q1 2026</td>
+                            <td>$180K</td>
+                            <td>$2.1M</td>
+                            <td>11.7x</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phase 2</strong></td>
+                            <td>6</td>
+                            <td>2</td>
+                            <td>Q2 2026</td>
+                            <td>$315K</td>
+                            <td>$2.9M</td>
+                            <td>9.2x</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Phase 3</strong></td>
+                            <td>8</td>
+                            <td>5</td>
+                            <td>Q3-Q4 2026</td>
+                            <td>$425K</td>
+                            <td>$3.1M</td>
+                            <td>7.3x</td>
+                        </tr>
+                        <tr style="background: #eff6ff;">
+                            <td><strong>Total</strong></td>
+                            <td>8</td>
+                            <td>8</td>
+                            <td>12 months</td>
+                            <td><strong>$920K</strong></td>
+                            <td><strong>$8.1M</strong></td>
+                            <td><strong>8.8x</strong></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Impact Tab -->
+        <div class="tab-content" id="impact">
+            <div class="section-header">
+                <h2 class="section-title">Portfolio-Wide Impact Analysis</h2>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Financial Impact</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Year 1 Savings</div>
+                        <div class="metric-value positive">$8.1M</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Total Investment</div>
+                        <div class="metric-value">$920K</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Net Benefit</div>
+                        <div class="metric-value positive">$7.2M</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">ROI</div>
+                        <div class="metric-value positive">8.8x</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Operational Impact</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">FTE Capacity Freed</div>
+                        <div class="metric-value">47</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Workflows Automated</div>
+                        <div class="metric-value">34</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Avg. Time Reduction</div>
+                        <div class="metric-value positive">68%</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Companies Impacted</div>
+                        <div class="metric-value">8/8</div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-header">
+                        <div class="card-title">Strategic Value</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Standardized Processes</div>
+                        <div class="metric-value">12</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Reusable AI Agents</div>
+                        <div class="metric-value">8</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Cross-Portfolio Synergies</div>
+                        <div class="metric-value">23</div>
+                    </div>
+                    <div class="metric">
+                        <div class="metric-label">Shared Infrastructure ROI</div>
+                        <div class="metric-value positive">12.3x</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section-header" style="margin-top: 2rem;">
+                <h2 class="section-title">Impact by Function</h2>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Function</th>
+                            <th>Workflows Impacted</th>
+                            <th>Companies</th>
+                            <th>Time Saved (hrs/month)</th>
+                            <th>Annual Savings</th>
+                            <th>% of Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><strong>Finance</strong></td>
+                            <td>11</td>
+                            <td>8</td>
+                            <td>3,240</td>
+                            <td>$3.2M</td>
+                            <td>39%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Legal</strong></td>
+                            <td>6</td>
+                            <td>7</td>
+                            <td>1,920</td>
+                            <td>$2.1M</td>
+                            <td>26%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>HR</strong></td>
+                            <td>7</td>
+                            <td>8</td>
+                            <td>1,440</td>
+                            <td>$1.4M</td>
+                            <td>17%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>IT</strong></td>
+                            <td>5</td>
+                            <td>8</td>
+                            <td>980</td>
+                            <td>$0.9M</td>
+                            <td>11%</td>
+                        </tr>
+                        <tr>
+                            <td><strong>Operations</strong></td>
+                            <td>5</td>
+                            <td>6</td>
+                            <td>620</td>
+                            <td>$0.5M</td>
+                            <td>6%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="section-header" style="margin-top: 2rem;">
+                <h2 class="section-title">Projected 3-Year Impact</h2>
+            </div>
+
+            <div class="grid">
+                <div class="card">
+                    <div class="card-title">Year 1 (2026)</div>
+                    <div class="metric">
+                        <div class="metric-label">Savings</div>
+                        <div class="metric-value positive">$8.1M</div>
+                    </div>
+                    <div class="metric-label">Initial deployment across 8 companies</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Year 2 (2027)</div>
+                    <div class="metric">
+                        <div class="metric-label">Savings</div>
+                        <div class="metric-value positive">$12.4M</div>
+                    </div>
+                    <div class="metric-label">Expansion + new use cases</div>
+                </div>
+
+                <div class="card">
+                    <div class="card-title">Year 3 (2028)</div>
+                    <div class="metric">
+                        <div class="metric-label">Savings</div>
+                        <div class="metric-value positive">$15.7M</div>
+                    </div>
+                    <div class="metric-label">Full optimization + scale</div>
+                </div>
+            </div>
+
+            <div style="margin-top: 2rem; padding: 2rem; background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 8px;">
+                <h3 style="color: #2563eb; margin-bottom: 1rem;">Value Beyond Direct Savings</h3>
+                <div style="color: #64748b;">
+                    <ul style="margin-left: 1.5rem; line-height: 1.8;">
+                        <li><strong>Faster decision-making:</strong> Reduced contract review time enables faster deal execution</li>
+                        <li><strong>Improved compliance:</strong> Standardized AI workflows reduce regulatory risk</li>
+                        <li><strong>Better talent allocation:</strong> 47 FTE capacity redirected to strategic work</li>
+                        <li><strong>Competitive advantage:</strong> Portfolio companies operate more efficiently than peers</li>
+                        <li><strong>Exit value creation:</strong> Demonstrable operational excellence increases EBITDA multiples</li>
+                        <li><strong>Repeatable playbook:</strong> Framework applies to future acquisitions</li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <div class="footer">
+            <p>Turnifai Portfolio AI Benchmarking Engine — Demo</p>
+            <p style="margin-top: 0.5rem; font-size: 0.85rem;">This is a demonstration interface. Actual implementation includes live data integrations, real-time analytics, and custom deployment workflows.</p>
+        </div>
+    </div>
+
+    <!-- Modal for Workflow Details -->
+    <div class="modal" id="workflowModal">
+        <div class="modal-content">
+            <button class="modal-close" onclick="closeModal()">&times;</button>
+            <div id="modalBody"></div>
+        </div>
+    </div>
+
+    <script>
+        // Tab switching
+        document.querySelectorAll('.nav-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const targetTab = tab.dataset.tab;
+                
+                // Update active tab
+                document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+                tab.classList.add('active');
+                
+                // Update content
+                document.querySelectorAll('.tab-content').forEach(content => {
+                    content.classList.remove('active');
+                });
+                document.getElementById(targetTab).classList.add('active');
+            });
+        });
+
+        // Filter functionality
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const filterFunction = btn.dataset.function;
+                
+                // Update active state
+                document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                
+                // Filter workflow items
+                document.querySelectorAll('.workflow-item').forEach(item => {
+                    if (filterFunction === 'all') {
+                        item.style.display = 'block';
+                    } else {
+                        if (item.dataset.function === filterFunction) {
+                            item.style.display = 'block';
+                        } else {
+                            item.style.display = 'none';
+                        }
+                    }
+                });
+            });
+        });
+
+        // Workflow detail modal
+        const workflowDetails = {
+            invoice: {
+                title: 'Invoice Processing',
+                companies: [
+                    { name: 'VelocityTech', method: 'AI-powered', time: '12 min', volume: '2,800/month', tool: 'Custom AI agent + OCR' },
+                    { name: 'HealthBridge', method: 'AI-powered', time: '15 min', volume: '2,100/month', tool: 'DocuWare AI' },
+                    { name: 'Apex Manufacturing', method: 'Manual', time: '45 min', volume: '3,200/month', tool: 'Excel + Email' },
+                    { name: 'RetailConnect', method: 'Manual', time: '52 min', volume: '4,100/month', tool: 'QuickBooks manual' },
+                    { name: 'LogisticsPro', method: 'Semi-automated', time: '28 min', volume: '2,600/month', tool: 'SAP basic automation' }
+                ],
+                gap: 'Companies using AI process invoices 73% faster than manual operations',
+                opportunity: 'Deploy VelocityTech\'s proven AI solution to Apex, RetailConnect, and LogisticsPro',
+                savings: '$2.1M annually'
+            },
+            contract: {
+                title: 'Contract Review & Analysis',
+                companies: [
+                    { name: 'VelocityTech', method: 'AI-assisted', time: '2.5 hrs', volume: '220/month', tool: 'Claude API + custom extraction' },
+                    { name: 'FinanceCore', method: 'Manual', time: '8 hrs', volume: '180/month', tool: 'Manual review + Word' },
+                    { name: 'Apex Manufacturing', method: 'Manual', time: '9.5 hrs', volume: '140/month', tool: 'Manual review + templates' },
+                    { name: 'HealthBridge', method: 'Semi-automated', time: '5 hrs', volume: '160/month', tool: 'Contract management system' }
+                ],
+                gap: 'VelocityTech completes contract reviews 71% faster using AI clause extraction and risk analysis',
+                opportunity: 'Scale AI contract analysis to all companies with legal workflows',
+                savings: '$1.8M annually'
+            },
+            resume: {
+                title: 'Resume Screening',
+                companies: [
+                    { name: 'VelocityTech', method: 'AI-powered', time: '3 min', volume: '480/month', tool: 'Custom screening agent' },
+                    { name: 'MediaStream', method: 'AI-powered', time: '4 min', volume: '320/month', tool: 'Greenhouse AI' },
+                    { name: 'RetailConnect', method: 'Manual', time: '18 min', volume: '620/month', tool: 'Manual review' },
+                    { name: 'Apex Manufacturing', method: 'Manual', time: '22 min', volume: '540/month', tool: 'Manual review + spreadsheets' }
+                ],
+                gap: 'AI-powered resume screening reduces time per candidate by 83%',
+                opportunity: 'Deploy shared AI screening agent across high-volume hiring companies',
+                savings: '$1.1M annually'
+            },
+            expense: {
+                title: 'Expense Report Processing',
+                companies: [
+                    { name: 'FinanceCore', method: 'AI-powered', time: '8 min', volume: '920/month', tool: 'Expensify AI' },
+                    { name: 'VelocityTech', method: 'AI-powered', time: '9 min', volume: '850/month', tool: 'Custom automation' },
+                    { name: 'Apex Manufacturing', method: 'Semi-automated', time: '15 min', volume: '740/month', tool: 'Concur basic' },
+                    { name: 'LogisticsPro', method: 'Manual', time: '25 min', volume: '680/month', tool: 'Excel + manual approval' }
+                ],
+                gap: 'AI-powered expense processing is 65% faster with higher accuracy',
+                opportunity: 'Standardize on AI expense automation across portfolio',
+                savings: '$0.7M annually'
+            },
+            support: {
+                title: 'IT Support Ticket Triage',
+                companies: [
+                    { name: 'VelocityTech', method: 'AI-powered', time: '2 min', volume: '1,400/month', tool: 'Custom triage agent' },
+                    { name: 'HealthBridge', method: 'AI-assisted', time: '4 min', volume: '1,100/month', tool: 'ServiceNow AI' },
+                    { name: 'RetailConnect', method: 'Manual', time: '12 min', volume: '1,600/month', tool: 'Manual ticketing' },
+                    { name: 'LogisticsPro', method: 'Manual', time: '15 min', volume: '980/month', tool: 'Email-based support' }
+                ],
+                gap: 'AI ticket triage reduces response time by 85% and improves accuracy',
+                opportunity: 'Deploy AI-powered IT support automation to manual operations',
+                savings: '$0.9M annually'
+            },
+            reporting: {
+                title: 'Financial Reporting & Dashboard Generation',
+                companies: [
+                    { name: 'All companies', method: 'Semi-automated', time: '12-18 hrs/month', volume: 'Monthly', tool: 'Various BI tools' }
+                ],
+                gap: 'Relatively consistent across portfolio - low variance',
+                opportunity: 'Potential for AI-powered insight generation and narrative reporting',
+                savings: '$0.4M annually (lower priority)'
+            }
+        };
+
+        function showWorkflowDetail(workflowId) {
+            const data = workflowDetails[workflowId];
+            const modal = document.getElementById('workflowModal');
+            const modalBody = document.getElementById('modalBody');
+            
+            let html = `
+                <h2 style="color: #2563eb; margin-bottom: 1.5rem;">${data.title}</h2>
+                
+                <div style="margin-bottom: 2rem;">
+                    <h3 style="color: #1e293b; margin-bottom: 1rem; font-size: 1.1rem;">Company Comparison</h3>
+                    <table style="width: 100%;">
+                        <thead>
+                            <tr>
+                                <th>Company</th>
+                                <th>Method</th>
+                                <th>Time/Unit</th>
+                                <th>Volume</th>
+                                <th>Tool</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+            `;
+            
+            data.companies.forEach(company => {
+                html += `
+                    <tr>
+                        <td><strong>${company.name}</strong></td>
+                        <td>${company.method}</td>
+                        <td>${company.time}</td>
+                        <td>${company.volume}</td>
+                        <td style="color: #64748b; font-size: 0.9rem;">${company.tool}</td>
+                    </tr>
+                `;
+            });
+            
+            html += `
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div style="padding: 1.5rem; background: #eff6ff; border-radius: 8px; border-left: 3px solid #2563eb; margin-bottom: 1.5rem;">
+                    <h3 style="color: #2563eb; margin-bottom: 0.5rem; font-size: 1rem;">Gap Analysis</h3>
+                    <p style="color: #1e293b;">${data.gap}</p>
+                </div>
+                
+                <div style="padding: 1.5rem; background: #f0fdf4; border-radius: 8px; border-left: 3px solid #16a34a; margin-bottom: 1.5rem;">
+                    <h3 style="color: #16a34a; margin-bottom: 0.5rem; font-size: 1rem;">Opportunity</h3>
+                    <p style="color: #1e293b;">${data.opportunity}</p>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: #faf5ff; border-radius: 8px;">
+                    <div style="font-size: 0.9rem; color: #64748b; margin-bottom: 0.5rem;">Potential Annual Savings</div>
+                    <div style="font-size: 2rem; font-weight: 700; color: #7c3aed;">${data.savings}</div>
+                </div>
+            `;
+            
+            modalBody.innerHTML = html;
+            modal.classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('workflowModal').classList.remove('active');
+        }
+
+        // Close modal on outside click
+        document.getElementById('workflowModal').addEventListener('click', (e) => {
+            if (e.target.id === 'workflowModal') {
+                closeModal();
+            }
+        });
+
+        // Animate progress bars on load
+        window.addEventListener('load', () => {
+            document.querySelectorAll('.progress-fill').forEach(bar => {
+                const width = bar.style.width;
+                bar.style.width = '0';
+                setTimeout(() => {
+                    bar.style.width = width;
+                }, 100);
+            });
+        });
+    </script>
+</body>
+</html>
